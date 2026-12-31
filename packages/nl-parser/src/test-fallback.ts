@@ -24,6 +24,13 @@ const leave = queryDeterministicFallback(
 );
 assert.deepEqual(leave.structuredRule.days, ["MON", "FRI"]);
 
+// Common Tues/Thurs abbreviations still parse as weekdays.
+const abbrev = queryDeterministicFallback(
+  "Prof. Karan Rathi is on leave on Tues and Thurs",
+  context
+);
+assert.deepEqual(abbrev.structuredRule.days, ["TUE", "THU"]);
+
 const room = queryDeterministicFallback("Room 132 is blocked on Saturday morning", context);
 assert.equal(room.category, "ROOM_UNAVAILABLE");
 assert.deepEqual(room.structuredRule.days, ["SAT"]);
