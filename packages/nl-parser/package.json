@@ -10,7 +10,8 @@
     "test:deterministic": "tsx src/test-deterministic.ts",
     "test:live": "tsx src/test-live-gemini.ts",
     "typecheck": "tsc --noEmit",
-    "test:validator": "tsx src/test-validator.ts"
+    "test:validator": "tsx src/test-validator.ts",
+    "test:fallback": "tsx src/test-fallback.ts"
   },
   "dependencies": {
     "@chronos/shared": "*",

@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { GEMINI_CONSTRAINT_RESPONSE_SCHEMA } from "./schema.js";
-import { LLMConstraintOutput, ParserContext, ParserOptions } from "./types.js";
+import type { LLMConstraintOutput, ParserContext, ParserOptions } from "./types.js";
 
 /**
  * Builds system instruction injecting the real institutional context so Gemini maps names to canonical codes.
@@ -125,7 +125,8 @@ export function queryDeterministicFallback(
     "mr.",
   ];
   const hasSchedulingKeyword = schedulingKeywords.some((kw) => lower.includes(kw));
-  if (!hasSchedulingKeyword && !lower.includes("mon") && !lower.includes("tue") && !lower.includes("wed") && !lower.includes("thu") && !lower.includes("fri") && !lower.includes("sat")) {
+  const mentionsDay = /\b(mon|tue|wed|thu|fri|sat)(day)?\b/.test(lower);
+  if (!hasSchedulingKeyword && !mentionsDay) {
     return {
       isSupported: false,
       ambiguityReason: "Input is ambiguous or does not contain actionable scheduling constraint keywords or entities.",
@@ -149,12 +150,14 @@ export function queryDeterministicFallback(
 
   // 2. Extract Days
   const days: string[] = [];
-  if (lower.includes("monday") || lower.includes("mon")) days.push("MON");
-  if (lower.includes("tuesday") || lower.includes("tue")) days.push("TUE");
-  if (lower.includes("wednesday") || lower.includes("wed")) days.push("WED");
-  if (lower.includes("thursday") || lower.includes("thu")) days.push("THU");
-  if (lower.includes("friday") || lower.includes("fri")) days.push("FRI");
-  if (lower.includes("saturday") || lower.includes("sat")) days.push("SAT");
+  // Whole-word matching only: substrings like "money" (mon) or "satisfied"
+  // (sat) must not invent a weekday the user never mentioned.
+  if (/\bmon(day)?\b/.test(lower)) days.push("MON");
+  if (/\btue(sday)?\b/.test(lower)) days.push("TUE");
+  if (/\bwed(nesday)?\b/.test(lower)) days.push("WED");
+  if (/\bthu(rsday)?\b/.test(lower)) days.push("THU");
+  if (/\bfri(day)?\b/.test(lower)) days.push("FRI");
+  if (/\bsat(urday)?\b/.test(lower)) days.push("SAT");
 
   // 3. Extract Time of Day
   const startTimes: string[] = [];
