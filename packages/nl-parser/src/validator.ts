@@ -1,5 +1,5 @@
-import { Constraint } from "@chronos/shared";
-import { LLMConstraintOutput, ParserContext, ValidationResult } from "./types.js";
+import type { Constraint } from "@chronos/shared";
+import type { LLMConstraintOutput, ParserContext, ValidationResult } from "./types.js";
 
 const VALID_DAYS = new Set(["MON", "TUE", "WED", "THU", "FRI", "SAT"]);
 
@@ -120,7 +120,7 @@ export function validateParsedConstraint(
 
     case "MAX_SESSIONS_PER_DAY": {
       const max = structuredRule.max;
-      if (max === null || max === undefined || typeof max !== "number" || max < 1) {
+      if (max === null || max === undefined || typeof max !== "number" || !Number.isInteger(max) || max < 1) {
         return {
           valid: false,
           error: "Validation Error: MAX_SESSIONS_PER_DAY requires a valid positive integer 'max'.",
@@ -199,6 +199,13 @@ export function validateParsedConstraint(
       }
 
       if (structuredRule.preferredDays && structuredRule.preferredDays.length > 0) {
+        const invalidDays = structuredRule.preferredDays.filter((d) => !VALID_DAYS.has(d.toUpperCase()));
+        if (invalidDays.length > 0) {
+          return {
+            valid: false,
+            error: `Validation Error: Invalid day(s) provided: ${invalidDays.join(", ")}. Must be MON-SAT.`,
+          };
+        }
         cleanedRule.preferredDays = structuredRule.preferredDays.map((d) => d.toUpperCase());
       }
       if (structuredRule.preferredStartTimes && structuredRule.preferredStartTimes.length > 0) {
